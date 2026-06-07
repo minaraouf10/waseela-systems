@@ -8,6 +8,7 @@ class SystemCardModel extends SystemCard {
     required super.description,
     required super.url,
     required super.imageUrl,
+    super.categoryId = '',
   });
 
   factory SystemCardModel.fromFirestore(
@@ -36,6 +37,7 @@ class SystemCardModel extends SystemCard {
         'imgUrl',
         'thumbnail',
       ]),
+      categoryId: readString(['category_id', 'categoryId', 'category']),
     );
   }
 
@@ -45,6 +47,7 @@ class SystemCardModel extends SystemCard {
       'description': description,
       'url': url,
       'imageUrl': imageUrl,
+      'category_id': categoryId,
       'createdAt': FieldValue.serverTimestamp(),
     };
   }

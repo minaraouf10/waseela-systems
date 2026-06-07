@@ -17,6 +17,7 @@ class _AdminPageState extends State<AdminPage> {
   final _descriptionController = TextEditingController();
   final _urlController = TextEditingController();
   final _imageController = TextEditingController();
+  String? _selectedCategoryId;
 
   Future<void> _pickAndUploadImage(BuildContext context) async {
     final result = await FilePicker.platform.pickFiles(
@@ -60,11 +61,18 @@ class _AdminPageState extends State<AdminPage> {
     if (!_formKey.currentState!.validate()) {
       return;
     }
+    if (_selectedCategoryId == null || _selectedCategoryId!.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a category.')),
+      );
+      return;
+    }
     await context.read<SystemsCubit>().addNewSystem(
       name: _nameController.text,
       description: _descriptionController.text,
       url: _urlController.text,
       imageUrl: _imageController.text,
+      categoryId: _selectedCategoryId!,
     );
     if (!mounted) {
       return;
@@ -74,6 +82,9 @@ class _AdminPageState extends State<AdminPage> {
     _descriptionController.clear();
     _urlController.clear();
     _imageController.clear();
+    setState(() {
+      _selectedCategoryId = null;
+    });
   }
 
   @override
@@ -128,6 +139,31 @@ class _AdminPageState extends State<AdminPage> {
                   ),
                   validator: (value) => (value == null || value.trim().isEmpty)
                       ? 'Description is required'
+                      : null,
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: _selectedCategoryId,
+                  decoration: const InputDecoration(
+                    labelText: 'System Category',
+                    border: OutlineInputBorder(),
+                  ),
+                  hint: const Text('Select category...'),
+                  items: state.categories
+                      .where((cat) => cat.id != 'all')
+                      .map((category) {
+                    return DropdownMenuItem<String>(
+                      value: category.id,
+                      child: Text(category.name),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedCategoryId = value;
+                    });
+                  },
+                  validator: (value) => (value == null || value.isEmpty)
+                      ? 'Category is required'
                       : null,
                 ),
                 const SizedBox(height: 12),

@@ -1,9 +1,12 @@
 import 'package:equatable/equatable.dart';
 import 'package:waseela_systems/features/systems/domain/entities/system_card.dart';
+import 'package:waseela_systems/features/systems/domain/entities/system_category.dart';
 
 class SystemsState extends Equatable {
   const SystemsState({
     this.items = const [],
+    this.categories = const [SystemCategory(id: 'all', name: 'All')],
+    this.selectedCategoryId = 'all',
     this.loading = false,
     this.submitting = false,
     this.uploadingImage = false,
@@ -13,6 +16,8 @@ class SystemsState extends Equatable {
   });
 
   final List<SystemCard> items;
+  final List<SystemCategory> categories;
+  final String selectedCategoryId;
   final bool loading;
   final bool submitting;
   final bool uploadingImage;
@@ -20,8 +25,17 @@ class SystemsState extends Equatable {
   final String? errorMessage;
   final String? successMessage;
 
+  List<SystemCard> get filteredItems {
+    if (selectedCategoryId == 'all') {
+      return items;
+    }
+    return items.where((item) => item.categoryId == selectedCategoryId).toList();
+  }
+
   SystemsState copyWith({
     List<SystemCard>? items,
+    List<SystemCategory>? categories,
+    String? selectedCategoryId,
     bool? loading,
     bool? submitting,
     bool? uploadingImage,
@@ -33,6 +47,8 @@ class SystemsState extends Equatable {
   }) {
     return SystemsState(
       items: items ?? this.items,
+      categories: categories ?? this.categories,
+      selectedCategoryId: selectedCategoryId ?? this.selectedCategoryId,
       loading: loading ?? this.loading,
       submitting: submitting ?? this.submitting,
       uploadingImage: uploadingImage ?? this.uploadingImage,
@@ -48,12 +64,14 @@ class SystemsState extends Equatable {
 
   @override
   List<Object?> get props => [
-    items,
-    loading,
-    submitting,
-    uploadingImage,
-    uploadedImageUrl,
-    errorMessage,
-    successMessage,
-  ];
+        items,
+        categories,
+        selectedCategoryId,
+        loading,
+        submitting,
+        uploadingImage,
+        uploadedImageUrl,
+        errorMessage,
+        successMessage,
+      ];
 }

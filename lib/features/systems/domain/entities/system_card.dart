@@ -7,6 +7,7 @@ class SystemCard extends Equatable {
     required this.description,
     required this.url,
     required this.imageUrl,
+    this.categoryId = '',
   });
 
   final String id;
@@ -14,7 +15,8 @@ class SystemCard extends Equatable {
   final String description;
   final String url;
   final String imageUrl;
+  final String categoryId;
 
   @override
-  List<Object?> get props => [id, name, description, url, imageUrl];
+  List<Object?> get props => [id, name, description, url, imageUrl, categoryId];
 }

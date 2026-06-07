@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:waseela_systems/features/systems/data/datasources/systems_remote_data_source.dart';
 import 'package:waseela_systems/features/systems/data/models/system_card_model.dart';
 import 'package:waseela_systems/features/systems/domain/entities/system_card.dart';
+import 'package:waseela_systems/features/systems/domain/entities/system_category.dart';
 import 'package:waseela_systems/features/systems/domain/repositories/systems_repository.dart';
 
 class SystemsRepositoryImpl implements SystemsRepository {
@@ -19,12 +20,17 @@ class SystemsRepositoryImpl implements SystemsRepository {
         description: system.description,
         url: system.url,
         imageUrl: system.imageUrl,
+        categoryId: system.categoryId,
       ),
     );
   }
 
   @override
   Stream<List<SystemCard>> watchSystems() => remoteDataSource.watchSystems();
+
+  @override
+  Stream<List<SystemCategory>> watchCategories() =>
+      remoteDataSource.watchCategories();
 
   @override
   Future<String> uploadSystemImage({
