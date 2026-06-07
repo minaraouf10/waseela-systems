@@ -139,69 +139,37 @@ class WebQuickLaunchHeader extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 20),
-                  Center(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: state.categories.map((category) {
-                          final isSelected = state.selectedCategoryId == category.id;
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                            child: InkWell(
-                              onTap: () {
-                                context.read<SystemsCubit>().selectCategory(category.id);
-                              },
-                              borderRadius: BorderRadius.circular(24),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                curve: Curves.easeInOut,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 20,
-                                  vertical: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? const Color(0xFFF46200)
-                                      : Colors.white.withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(24),
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? const Color(0xFFFF8533)
-                                        : Colors.white.withValues(alpha: 0.15),
-                                    width: 1.5,
-                                  ),
-                                  boxShadow: isSelected
-                                      ? [
-                                          BoxShadow(
-                                            color: const Color(0xFFF46200)
-                                                .withValues(alpha: 0.4),
-                                            blurRadius: 10,
-                                            offset: const Offset(0, 4),
-                                          )
-                                        ]
-                                      : [],
-                                ),
-                                child: Text(
-                                  category.name,
-                                  style: TextStyle(
-                                    color: isSelected
-                                        ? Colors.white
-                                        : Colors.white.withValues(alpha: 0.8),
-                                    fontWeight: isSelected
-                                        ? FontWeight.bold
-                                        : FontWeight.w500,
-                                    fontFamily: 'Diodrum',
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
+                  DefaultTabController(
+                    key: ValueKey(state.categories.length),
+                    length: state.categories.length,
+                    initialIndex: state.categories.indexWhere((c) => c.id == state.selectedCategoryId) != -1 
+                        ? state.categories.indexWhere((c) => c.id == state.selectedCategoryId) 
+                        : 0,
+                    child: TabBar(
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.center,
+                      indicatorColor: const Color(0xFFF46200),
+                      indicatorWeight: 3,
+                      labelColor: Colors.white,
+                      unselectedLabelColor: Colors.white.withValues(alpha: 0.7),
+                      labelStyle: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'Diodrum',
+                        fontSize: 14,
                       ),
+                      unselectedLabelStyle: const TextStyle(
+                        fontWeight: FontWeight.w500,
+                        fontFamily: 'Diodrum',
+                        fontSize: 14,
+                      ),
+                      dividerColor: Colors.transparent,
+                      onTap: (index) {
+                        final category = state.categories[index];
+                        context.read<SystemsCubit>().selectCategory(category.id);
+                      },
+                      tabs: state.categories.map((category) {
+                        return Tab(text: category.name);
+                      }).toList(),
                     ),
                   ),
                 ],
