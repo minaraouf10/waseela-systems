@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "387720867804",
+    "project_id": "waseela-systems",
+    "storage_bucket": "waseela-systems.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:387720867804:android:092a4b0a14c8f265b72919",
+        "android_client_info": {
+          "package_name": "com.example.waseela_systems"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAu7K0nbtcnCeHmf0eYdccr0E1EveUkfgY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
