@@ -57,6 +57,16 @@ class WebQuickLaunchHeader extends StatelessWidget {
                 return DropdownMenuEntry<SystemCard>(
                   value: system,
                   label: system.name,
+                  style: ButtonStyle(
+                    foregroundColor: WidgetStateProperty.all(Colors.white),
+                    backgroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
+                      if (states.contains(WidgetState.hovered) ||
+                          states.contains(WidgetState.focused)) {
+                        return Colors.white.withValues(alpha: 0.12);
+                      }
+                      return Colors.transparent;
+                    }),
+                  ),
                   labelWidget: Text(
                     system.name,
                     style: const TextStyle(color: Colors.white, fontFamily: 'Diodrum'),
@@ -112,6 +122,16 @@ class WebQuickLaunchHeader extends StatelessWidget {
                 return DropdownMenuEntry<SystemRequest>(
                   value: request,
                   label: request.reqName,
+                  style: ButtonStyle(
+                    foregroundColor: WidgetStateProperty.all(Colors.white),
+                    backgroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
+                      if (states.contains(WidgetState.hovered) ||
+                          states.contains(WidgetState.focused)) {
+                        return Colors.white.withValues(alpha: 0.12);
+                      }
+                      return Colors.transparent;
+                    }),
+                  ),
                   labelWidget: Text(
                     request.reqName,
                     style: const TextStyle(color: Colors.white, fontFamily: 'Diodrum'),

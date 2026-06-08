@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:waseela_systems/features/systems/domain/entities/system_category.dart';
 import 'package:waseela_systems/features/systems/presentation/cubit/systems_cubit.dart';
 import 'package:waseela_systems/features/systems/presentation/cubit/systems_state.dart';
 
@@ -17,7 +18,7 @@ class _AdminPageState extends State<AdminPage> {
   final _descriptionController = TextEditingController();
   final _urlController = TextEditingController();
   final _imageController = TextEditingController();
-  String? _selectedCategoryId;
+  List<String> _selectedCategoryIds = [];
 
   Future<void> _pickAndUploadImage(BuildContext context) async {
     final result = await FilePicker.platform.pickFiles(
@@ -61,9 +62,9 @@ class _AdminPageState extends State<AdminPage> {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-    if (_selectedCategoryId == null || _selectedCategoryId!.isEmpty) {
+    if (_selectedCategoryIds.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a category.')),
+        const SnackBar(content: Text('Please select at least one category.')),
       );
       return;
     }
@@ -72,7 +73,7 @@ class _AdminPageState extends State<AdminPage> {
       description: _descriptionController.text,
       url: _urlController.text,
       imageUrl: _imageController.text,
-      categoryId: _selectedCategoryId!,
+      categoryId: _selectedCategoryIds.join(','),
     );
     if (!mounted) {
       return;
@@ -83,7 +84,7 @@ class _AdminPageState extends State<AdminPage> {
     _urlController.clear();
     _imageController.clear();
     setState(() {
-      _selectedCategoryId = null;
+      _selectedCategoryIds = [];
     });
   }
 
@@ -142,29 +143,102 @@ class _AdminPageState extends State<AdminPage> {
                       : null,
                 ),
                 const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  value: _selectedCategoryId,
-                  decoration: const InputDecoration(
-                    labelText: 'System Category',
-                    border: OutlineInputBorder(),
-                  ),
-                  hint: const Text('Select category...'),
-                  items: state.categories
-                      .where((cat) => cat.id != 'all')
-                      .map((category) {
-                    return DropdownMenuItem<String>(
-                      value: category.id,
-                      child: Text(category.name),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      _selectedCategoryId = value;
-                    });
+                FormField<List<String>>(
+                  initialValue: _selectedCategoryIds,
+                  validator: (value) {
+                    if (_selectedCategoryIds.isEmpty) {
+                      return 'Category is required';
+                    }
+                    return null;
                   },
-                  validator: (value) => (value == null || value.isEmpty)
-                      ? 'Category is required'
-                      : null,
+                  builder: (formFieldState) {
+                    final selectedNames = state.categories
+                        .where((cat) => _selectedCategoryIds.contains(cat.id))
+                        .map((cat) => cat.name)
+                        .join(', ');
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: formFieldState.hasError
+                                  ? Colors.red
+                                  : Colors.grey,
+                            ),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: ExpansionTile(
+                            title: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'System Categories',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  selectedNames.isEmpty
+                                      ? 'Select categories...'
+                                      : selectedNames,
+                                  style: TextStyle(
+                                    color: selectedNames.isEmpty
+                                        ? Colors.grey.shade600
+                                        : Colors.black,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            children: state.categories
+                                .where((cat) => cat.id != 'all')
+                                .map(
+                                  (category) => CheckboxListTile(
+                                title: Text(category.name),
+                                value: _selectedCategoryIds.contains(category.id),
+                                controlAffinity:
+                                ListTileControlAffinity.leading,
+                                onChanged: (bool? checked) {
+                                  setState(() {
+                                    if (checked == true) {
+                                      if (!_selectedCategoryIds
+                                          .contains(category.id)) {
+                                        _selectedCategoryIds.add(category.id);
+                                      }
+                                    } else {
+                                      _selectedCategoryIds.remove(category.id);
+                                    }
+                                  });
+
+                                  formFieldState.didChange(
+                                    _selectedCategoryIds,
+                                  );
+                                },
+                              ),
+                            )
+                                .toList(),
+                          ),
+                        ),
+                        if (formFieldState.hasError)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 12,
+                              top: 8,
+                            ),
+                            child: Text(
+                              formFieldState.errorText!,
+                              style: const TextStyle(
+                                color: Colors.red,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -250,6 +324,68 @@ class _AdminPageState extends State<AdminPage> {
           );
         },
       ),
+    );
+  }
+}
+
+class _MultiSelectCategoryDialog extends StatefulWidget {
+  const _MultiSelectCategoryDialog({
+    required this.categories,
+    required this.initialSelectedIds,
+  });
+
+  final List<SystemCategory> categories;
+  final List<String> initialSelectedIds;
+
+  @override
+  State<_MultiSelectCategoryDialog> createState() => _MultiSelectCategoryDialogState();
+}
+
+class _MultiSelectCategoryDialogState extends State<_MultiSelectCategoryDialog> {
+  late List<String> _tempSelectedIds;
+
+  @override
+  void initState() {
+    super.initState();
+    _tempSelectedIds = List.from(widget.initialSelectedIds);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Select Categories'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: widget.categories.map((category) {
+            final isChecked = _tempSelectedIds.contains(category.id);
+            return CheckboxListTile(
+              title: Text(category.name),
+              value: isChecked,
+              controlAffinity: ListTileControlAffinity.leading,
+              onChanged: (bool? checked) {
+                setState(() {
+                  if (checked == true) {
+                    _tempSelectedIds.add(category.id);
+                  } else {
+                    _tempSelectedIds.remove(category.id);
+                  }
+                });
+              },
+            );
+          }).toList(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_tempSelectedIds),
+          child: const Text('OK'),
+        ),
+      ],
     );
   }
 }

@@ -32,7 +32,10 @@ class SystemsState extends Equatable {
     if (selectedCategoryId == 'all') {
       return items;
     }
-    return items.where((item) => item.categoryId == selectedCategoryId).toList();
+    return items.where((item) {
+      final ids = item.categoryId.split(',').map((id) => id.trim());
+      return ids.contains(selectedCategoryId);
+    }).toList();
   }
 
   SystemsState copyWith({
