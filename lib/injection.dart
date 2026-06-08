@@ -6,6 +6,7 @@ import 'package:waseela_systems/features/systems/domain/usecases/add_system_use_
 import 'package:waseela_systems/features/systems/domain/usecases/upload_system_image_use_case.dart';
 import 'package:waseela_systems/features/systems/domain/usecases/watch_systems_use_case.dart';
 import 'package:waseela_systems/features/systems/domain/usecases/watch_categories_use_case.dart';
+import 'package:waseela_systems/features/systems/domain/usecases/watch_requests_use_case.dart';
 import 'package:waseela_systems/features/systems/presentation/cubit/systems_cubit.dart';
 
 final getIt = GetIt.instance;
@@ -20,7 +21,8 @@ void configureDependencies() {
     )
     ..registerLazySingleton(() => WatchSystemsUseCase(getIt()))
     ..registerLazySingleton(() => WatchCategoriesUseCase(getIt()))
+    ..registerLazySingleton(() => WatchRequestsUseCase(getIt()))
     ..registerLazySingleton(() => AddSystemUseCase(getIt()))
     ..registerLazySingleton(() => UploadSystemImageUseCase(getIt()))
-    ..registerFactory(() => SystemsCubit(getIt(), getIt(), getIt(), getIt()));
+    ..registerFactory(() => SystemsCubit(getIt(), getIt(), getIt(), getIt(), getIt()));
 }

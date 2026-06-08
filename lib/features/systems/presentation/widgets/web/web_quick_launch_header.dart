@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:waseela_systems/features/systems/domain/entities/system_card.dart';
+import 'package:waseela_systems/features/systems/domain/entities/system_request.dart';
 import 'package:waseela_systems/features/systems/presentation/cubit/systems_cubit.dart';
 import 'package:waseela_systems/features/systems/presentation/cubit/systems_state.dart';
 
@@ -14,6 +15,7 @@ class WebQuickLaunchHeader extends StatelessWidget {
     return BlocBuilder<SystemsCubit, SystemsState>(
       builder: (context, state) {
         final systems = state.filteredItems;
+        final requests = state.requests;
 
         final dropdown = LayoutBuilder(
           builder: (context, constraints) {
@@ -70,30 +72,65 @@ class WebQuickLaunchHeader extends StatelessWidget {
           },
         );
 
-        final placeholderDropdown = LayoutBuilder(
+        final requestsDropdown = LayoutBuilder(
           builder: (context, constraints) {
-            return DropdownMenu<String>(
+            return DropdownMenu<SystemRequest>(
               width: constraints.maxWidth,
-              hintText: 'Filter by category...',
-              enabled: true,
-              leadingIcon: const Icon(Icons.filter_list, color: Colors.white38),
-              textStyle: const TextStyle(color: Colors.white38, fontFamily: 'Diodrum'),
+              hintText: 'Requests...',
+              enableFilter: true,
+              enableSearch: true,
+              requestFocusOnTap: true,
+              leadingIcon: const Icon(Icons.assignment, color: Colors.white70),
+              textStyle: const TextStyle(color: Colors.white, fontFamily: 'Diodrum'),
               inputDecorationTheme: InputDecorationTheme(
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.06),
+                fillColor: Colors.white.withValues(alpha: 0.12),
                 hintStyle: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.38),
+                  color: Colors.white.withValues(alpha: 0.6),
                   fontFamily: 'Diodrum',
                 ),
-                prefixIconColor: Colors.white38,
-                suffixIconColor: Colors.white38,
+                prefixIconColor: Colors.white70,
+                suffixIconColor: Colors.white70,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide.none,
                 ),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
-              dropdownMenuEntries: const [],
+              menuStyle: MenuStyle(
+                backgroundColor: WidgetStateProperty.all(const Color(0xFF1835D6)),
+                elevation: WidgetStateProperty.all(8),
+                maximumSize: WidgetStateProperty.all(const Size.fromHeight(300)),
+                shape: WidgetStateProperty.all(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
+                  ),
+                ),
+              ),
+              dropdownMenuEntries: requests.map((request) {
+                return DropdownMenuEntry<SystemRequest>(
+                  value: request,
+                  label: request.reqName,
+                  labelWidget: Text(
+                    request.reqName,
+                    style: const TextStyle(color: Colors.white, fontFamily: 'Diodrum'),
+                  ),
+                );
+              }).toList(),
+              onSelected: (request) {
+                if (request != null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Selected Request: ${request.reqName}',
+                        style: const TextStyle(fontFamily: 'Diodrum'),
+                      ),
+                      backgroundColor: const Color(0xFFF46200),
+                    ),
+                  );
+                }
+              },
             );
           },
         );
@@ -178,7 +215,7 @@ class WebQuickLaunchHeader extends StatelessWidget {
             Expanded(
               child: Align(
                 alignment: Alignment.topRight,
-                child: placeholderDropdown,
+                child: requestsDropdown,
               ),
             ),
           ],

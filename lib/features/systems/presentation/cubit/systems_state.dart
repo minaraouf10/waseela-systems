@@ -1,11 +1,13 @@
 import 'package:equatable/equatable.dart';
 import 'package:waseela_systems/features/systems/domain/entities/system_card.dart';
 import 'package:waseela_systems/features/systems/domain/entities/system_category.dart';
+import 'package:waseela_systems/features/systems/domain/entities/system_request.dart';
 
 class SystemsState extends Equatable {
   const SystemsState({
     this.items = const [],
     this.categories = const [SystemCategory(id: 'all', name: 'All')],
+    this.requests = const [],
     this.selectedCategoryId = 'all',
     this.loading = false,
     this.submitting = false,
@@ -17,6 +19,7 @@ class SystemsState extends Equatable {
 
   final List<SystemCard> items;
   final List<SystemCategory> categories;
+  final List<SystemRequest> requests;
   final String selectedCategoryId;
   final bool loading;
   final bool submitting;
@@ -35,6 +38,7 @@ class SystemsState extends Equatable {
   SystemsState copyWith({
     List<SystemCard>? items,
     List<SystemCategory>? categories,
+    List<SystemRequest>? requests,
     String? selectedCategoryId,
     bool? loading,
     bool? submitting,
@@ -48,6 +52,7 @@ class SystemsState extends Equatable {
     return SystemsState(
       items: items ?? this.items,
       categories: categories ?? this.categories,
+      requests: requests ?? this.requests,
       selectedCategoryId: selectedCategoryId ?? this.selectedCategoryId,
       loading: loading ?? this.loading,
       submitting: submitting ?? this.submitting,
@@ -66,6 +71,7 @@ class SystemsState extends Equatable {
   List<Object?> get props => [
         items,
         categories,
+        requests,
         selectedCategoryId,
         loading,
         submitting,

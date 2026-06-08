@@ -4,32 +4,38 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:waseela_systems/features/systems/domain/entities/system_card.dart';
 import 'package:waseela_systems/features/systems/domain/entities/system_category.dart';
+import 'package:waseela_systems/features/systems/domain/entities/system_request.dart';
 import 'package:waseela_systems/features/systems/domain/usecases/add_system_use_case.dart';
 import 'package:waseela_systems/features/systems/domain/usecases/upload_system_image_use_case.dart';
 import 'package:waseela_systems/features/systems/domain/usecases/watch_systems_use_case.dart';
 import 'package:waseela_systems/features/systems/domain/usecases/watch_categories_use_case.dart';
+import 'package:waseela_systems/features/systems/domain/usecases/watch_requests_use_case.dart';
 import 'package:waseela_systems/features/systems/presentation/cubit/systems_state.dart';
 
 class SystemsCubit extends Cubit<SystemsState> {
   SystemsCubit(
     this._watchSystems,
     this._watchCategories,
+    this._watchRequests,
     this._addSystem,
     this._uploadSystemImage,
   ) : super(const SystemsState());
 
   final WatchSystemsUseCase _watchSystems;
   final WatchCategoriesUseCase _watchCategories;
+  final WatchRequestsUseCase _watchRequests;
   final AddSystemUseCase _addSystem;
   final UploadSystemImageUseCase _uploadSystemImage;
   
   StreamSubscription<List<SystemCard>>? _systemsSubscription;
   StreamSubscription<List<SystemCategory>>? _categoriesSubscription;
+  StreamSubscription<List<SystemRequest>>? _requestsSubscription;
 
   Future<void> loadSystems() async {
     emit(state.copyWith(loading: true, clearMessages: true));
     await _systemsSubscription?.cancel();
     await _categoriesSubscription?.cancel();
+    await _requestsSubscription?.cancel();
 
     _systemsSubscription = _watchSystems().listen(
       (items) => emit(state.copyWith(items: items, loading: false)),
@@ -53,6 +59,17 @@ class SystemsCubit extends Cubit<SystemsState> {
         emit(
           state.copyWith(
             errorMessage: 'Could not load categories.',
+          ),
+        );
+      },
+    );
+
+    _requestsSubscription = _watchRequests().listen(
+      (requests) => emit(state.copyWith(requests: requests)),
+      onError: (_) {
+        emit(
+          state.copyWith(
+            errorMessage: 'Could not load requests.',
           ),
         );
       },
@@ -132,6 +149,7 @@ class SystemsCubit extends Cubit<SystemsState> {
   Future<void> close() async {
     await _systemsSubscription?.cancel();
     await _categoriesSubscription?.cancel();
+    await _requestsSubscription?.cancel();
     return super.close();
   }
 }

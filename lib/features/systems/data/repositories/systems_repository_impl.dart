@@ -4,6 +4,7 @@ import 'package:waseela_systems/features/systems/data/datasources/systems_remote
 import 'package:waseela_systems/features/systems/data/models/system_card_model.dart';
 import 'package:waseela_systems/features/systems/domain/entities/system_card.dart';
 import 'package:waseela_systems/features/systems/domain/entities/system_category.dart';
+import 'package:waseela_systems/features/systems/domain/entities/system_request.dart';
 import 'package:waseela_systems/features/systems/domain/repositories/systems_repository.dart';
 
 class SystemsRepositoryImpl implements SystemsRepository {
@@ -31,6 +32,10 @@ class SystemsRepositoryImpl implements SystemsRepository {
   @override
   Stream<List<SystemCategory>> watchCategories() =>
       remoteDataSource.watchCategories();
+
+  @override
+  Stream<List<SystemRequest>> watchRequests() =>
+      remoteDataSource.watchRequests();
 
   @override
   Future<String> uploadSystemImage({

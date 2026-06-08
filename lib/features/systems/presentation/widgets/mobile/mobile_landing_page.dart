@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:waseela_systems/features/systems/presentation/cubit/systems_state.dart';
-import 'package:waseela_systems/features/systems/presentation/shared/hero_section.dart';
-import 'package:waseela_systems/features/systems/presentation/shared/empty_state.dart';
-import 'package:waseela_systems/features/systems/presentation/shared/landing_footer.dart';
+import 'package:waseela_systems/features/systems/presentation/widgets/shared/hero_section.dart';
+import 'package:waseela_systems/features/systems/presentation/widgets/shared/empty_state.dart';
+import 'package:waseela_systems/features/systems/presentation/widgets/shared/landing_footer.dart';
 import 'package:waseela_systems/features/systems/presentation/widgets/system_card_tile.dart';
-import 'package:waseela_systems/features/systems/presentation/mobile/mobile_quick_launch_header.dart';
+import 'package:waseela_systems/features/systems/presentation/widgets/mobile/mobile_quick_launch_header.dart';
 
 class MobileLandingPage extends StatelessWidget {
   const MobileLandingPage({

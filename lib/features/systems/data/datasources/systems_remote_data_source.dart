@@ -4,10 +4,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:waseela_systems/features/systems/data/models/system_card_model.dart';
 import 'package:waseela_systems/features/systems/data/models/system_category_model.dart';
+import 'package:waseela_systems/features/systems/data/models/system_request_model.dart';
 
 abstract class SystemsRemoteDataSource {
   Stream<List<SystemCardModel>> watchSystems();
   Stream<List<SystemCategoryModel>> watchCategories();
+  Stream<List<SystemRequestModel>> watchRequests();
   Future<void> addSystem(SystemCardModel system);
   Future<String> uploadSystemImage({
     required Uint8List bytes,
@@ -54,6 +56,34 @@ class FirestoreSystemsRemoteDataSource implements SystemsRemoteDataSource {
                   return null;
                 })
                 .whereType<SystemCategoryModel>()
+                .toList();
+          }
+          return [];
+        });
+  }
+
+  @override
+  Stream<List<SystemRequestModel>> watchRequests() {
+    return FirebaseFirestore.instance
+        .collection('utils')
+        .doc('constants')
+        .snapshots()
+        .map((snapshot) {
+          if (!snapshot.exists) return [];
+          final data = snapshot.data();
+          if (data == null) return [];
+          final requestsList = data['requests'];
+          if (requestsList is List) {
+            return requestsList
+                .map((item) {
+                  if (item is Map) {
+                    return SystemRequestModel.fromMap(
+                      Map<String, dynamic>.from(item),
+                    );
+                  }
+                  return null;
+                })
+                .whereType<SystemRequestModel>()
                 .toList();
           }
           return [];

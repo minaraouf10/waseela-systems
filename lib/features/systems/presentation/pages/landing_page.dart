@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:waseela_systems/features/systems/presentation/cubit/systems_cubit.dart';
 import 'package:waseela_systems/features/systems/presentation/cubit/systems_state.dart';
-import 'package:waseela_systems/features/systems/presentation/shared/animated_background_effects.dart';
-import 'package:waseela_systems/features/systems/presentation/mobile/mobile_landing_page.dart';
-import 'package:waseela_systems/features/systems/presentation/web/web_landing_page.dart';
+import 'package:waseela_systems/features/systems/presentation/widgets/shared/animated_background_effects.dart';
+import 'package:waseela_systems/features/systems/presentation/widgets/mobile/mobile_landing_page.dart';
+import 'package:waseela_systems/features/systems/presentation/widgets/web/web_landing_page.dart';
 
 class LandingPage extends StatelessWidget {
   const LandingPage({super.key});
